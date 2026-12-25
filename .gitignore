@@ -1,0 +1,24 @@
+# Local QA / automation artifacts
+.qa/
+
+# Agent project memory
+.ai-memory/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Exploration scripts kept out of the deliverable
+tools/spike*.py
+
+# Generated preview images (regenerate with tools/build_preview.py)
+docs/preview-*.png
+docs/_viewport_test.html
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

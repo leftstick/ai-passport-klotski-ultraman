@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#060b1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="奥特曼·光之回廊：100 关华容道，英雄技能、宝物与章节祝福的轻肉鸽冒险。">
+<title>奥特曼·光之回廊</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="app">
+  <div class="app-bg" aria-hidden="true">
+    <i class="nebula n1"></i><i class="nebula n2"></i><i class="nebula n3"></i>
+    <div class="starfield"></div>
+  </div>
+
+  <section id="screen-loading" class="screen active loading-screen">
+    <div class="loading-mark"><i></i><b>光</b></div>
+    <h1>奥特曼 · 光之回廊</h1>
+    <p>ULTRA KLOTSKI</p>
+    <div class="loading-bar"><i></i></div>
+  </section>
+
+  <section id="screen-home" class="screen home-screen">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-sub">ULTRA KLOTSKI</span>
+        <h1>光之回廊</h1>
+      </div>
+      <div class="top-right">
+        <div class="wallet">
+          <span class="chip coin-chip"><i></i><b id="home-coins">0</b></span>
+          <span class="chip star-chip"><i>★</i><b id="home-stars">0</b><em>/300</em></span>
+        </div>
+        <button id="btn-settings" class="icon-btn" type="button" aria-label="设置">设</button>
+      </div>
+    </header>
+
+    <div class="home-scroll">
+      <section class="hero-stage" id="hero-stage">
+        <div class="hero-orbit"></div>
+        <div class="hero-rays"></div>
+        <img id="home-hero" alt="" draggable="false">
+        <div class="hero-platform"></div>
+      </section>
+
+      <section class="hero-caption">
+        <div class="hero-caption-head">
+          <span class="hero-title" id="home-hero-title">光辉的勇者</span>
+          <button id="btn-switch-hero" class="mini-btn" type="button">切换英雄</button>
+        </div>
+        <h2 id="home-hero-name">赛罗奥特曼</h2>
+        <p id="home-hero-quote">想赢的话，就跟我来。</p>
+        <div class="hero-skill-line">
+          <i id="home-skill-glyph">回</i>
+          <b id="home-skill-name">时间回溯</b>
+          <span id="home-skill-desc">撤销上一步，且不消耗步数。</span>
+        </div>
+      </section>
+
+      <section class="home-progress panel">
+        <div class="panel-row">
+          <span>主线进度</span>
+          <b id="home-progress-text">0 / 100</b>
+        </div>
+        <div class="bar"><i id="home-progress-bar"></i></div>
+        <div class="panel-sub" id="home-progress-sub">第 1 章 · 光之起点</div>
+      </section>
+
+      <button id="btn-continue" class="primary-btn" type="button">
+        <span>继续挑战</span>
+        <small id="continue-sub">第 1 关</small>
+      </button>
+
+      <div class="nav-grid">
+        <button class="nav-card" data-nav="chapters" type="button">
+          <i>章</i><b>章节</b><small>100 关 · 10 章</small>
+        </button>
+        <button class="nav-card" data-nav="shop" type="button">
+          <i>店</i><b>商店</b><small>宝物与补给</small>
+        </button>
+        <button class="nav-card" data-nav="codex" type="button">
+          <i>鉴</i><b>图鉴</b><small>英雄 · 怪兽 · 宝物</small>
+        </button>
+      </div>
+
+      <section class="home-stats">
+        <div><b id="home-cleared">0</b><span>通关</span></div>
+        <div><b id="home-treasures">0</b><span>宝物</span></div>
+        <div><b id="home-next-hero">赛文</b><span>下位英雄</span></div>
+      </section>
+      <p class="home-tip">滑动棋子 · 引导英雄抵达光之门</p>
+    </div>
+  </section>
+
+  <section id="screen-chapters" class="screen">
+    <header class="subbar">
+      <button class="icon-btn back-btn" data-back="home" type="button" aria-label="返回">‹</button>
+      <div class="subbar-title"><h2>光之回廊</h2><p>10 章 · 100 关</p></div>
+      <span class="chip star-chip small"><i>★</i><b id="chapters-stars">0</b></span>
+    </header>
+    <div class="scroll" id="chapter-list"></div>
+  </section>
+
+  <section id="screen-levels" class="screen">
+    <header class="subbar">
+      <button class="icon-btn back-btn" data-back="chapters" type="button" aria-label="返回">‹</button>
+      <div class="subbar-title"><h2 id="levels-title">光之起点</h2><p id="levels-tagline"></p></div>
+      <span class="chip star-chip small"><i>★</i><b id="levels-stars">0</b></span>
+    </header>
+    <div class="scroll levels-scroll">
+      <div id="chapter-banner" class="chapter-banner"></div>
+      <div id="chapter-boon" class="chapter-boon"></div>
+      <div id="level-list" class="level-list"></div>
+    </div>
+  </section>
+
+  <section id="screen-game" class="screen game-screen">
+    <header class="game-top">
+      <button id="btn-pause" class="icon-btn pause-btn" type="button" aria-label="暂停">Ⅱ</button>
+      <div class="game-title">
+        <span id="game-chapter">第 1 章</span>
+        <b id="game-level">第 1 关</b>
+      </div>
+      <div class="move-meter">
+        <b id="game-moves">0</b><span id="game-limit">/ --</span>
+        <small id="game-optimal">最优 4</small>
+      </div>
+    </header>
+
+    <div class="goal-bar">
+      <div id="goal-chips" class="goal-chips"></div>
+      <div id="goal-shields" class="goal-shields"></div>
+    </div>
+
+    <div class="board-shell">
+      <div id="board" class="board"></div>
+    </div>
+
+    <div class="game-bottom">
+      <div id="game-status" class="game-status">点选棋子，再滑动或按方向键</div>
+      <div id="keyboard-hint" class="keyboard-hint">方向键 / WASD 移动 · Z 回溯 · H 预知 · R 重置 · 1 技能 · Esc 暂停</div>
+      <div id="hint-strip" class="hint-strip"></div>
+      <div class="control-deck">
+        <div class="action-grid">
+          <button id="btn-undo" class="action-btn" type="button"><i>回</i><b>回溯</b><em id="undo-count">0</em></button>
+          <button id="btn-hint" class="action-btn" type="button"><i>知</i><b>预知</b><em id="hint-count">0</em></button>
+          <button id="btn-reset" class="action-btn" type="button"><i>重</i><b>重置</b></button>
+          <button id="btn-skill" class="action-btn skill-btn" type="button"><i id="skill-glyph">技</i><b id="skill-name">技能</b><em id="skill-count">1</em></button>
+        </div>
+        <div class="dpad" aria-label="方向键">
+          <button data-dir="U" class="dpad-up" type="button" aria-label="上">▲</button>
+          <button data-dir="L" class="dpad-left" type="button" aria-label="左">◀</button>
+          <button data-dir="D" class="dpad-down" type="button" aria-label="下">▼</button>
+          <button data-dir="R" class="dpad-right" type="button" aria-label="右">▶</button>
+          <span class="dpad-core">移</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  <div id="modal-root" class="modal-root"></div>
+</div>
+
+<script src="js/levels-data.js"></script>
+<script src="js/content.js"></script>
+<script src="js/save.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

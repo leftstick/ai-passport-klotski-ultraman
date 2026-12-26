@@ -14,9 +14,14 @@
 </head>
 <body>
 <div id="app">
+  <!-- [P3] 背景：星野分层 + 流星 + 极淡光之走廊 -->
   <div class="app-bg" aria-hidden="true">
     <i class="nebula n1"></i><i class="nebula n2"></i><i class="nebula n3"></i>
-    <div class="starfield"></div>
+    <div class="light-corridor"></div>
+    <div class="starfield">
+      <i class="stars-sm"></i><i class="stars-md"></i><i class="stars-lg"></i>
+      <i class="shooting s1"></i><i class="shooting s2"></i>
+    </div>
   </div>
 
   <section id="screen-loading" class="screen active loading-screen">
@@ -34,33 +39,41 @@
       </div>
       <div class="top-right">
         <div class="wallet">
-          <span class="chip coin-chip"><i></i><b id="home-coins">0</b></span>
-          <span class="chip star-chip"><i>★</i><b id="home-stars">0</b><em>/300</em></span>
+          <!-- [P2] 零值钱包降噪 -->
+          <span id="home-coin-chip" class="chip coin-chip is-zero"><i></i><b id="home-coins">0</b></span>
+          <span id="home-star-chip" class="chip star-chip is-zero"><i>★</i><b id="home-stars">0</b><em>/300</em></span>
         </div>
         <button id="btn-settings" class="icon-btn" type="button" aria-label="设置">设</button>
       </div>
     </header>
 
     <div class="home-scroll">
-      <section class="hero-stage" id="hero-stage">
-        <div class="hero-orbit"></div>
-        <div class="hero-rays"></div>
+      <!-- [P0] 英雄舞台重构：脚下光柱 + 地面光晕 + 浮尘 + 左右切换 -->
+      <section class="hero-stage" id="hero-stage" aria-label="英雄召唤舞台">
+        <div class="hero-stage-glow" aria-hidden="true"></div>
+        <div class="hero-beam" aria-hidden="true"><i></i></div>
+        <div class="hero-ground" aria-hidden="true"></div>
+        <div class="hero-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
         <img id="home-hero" alt="" draggable="false">
-        <div class="hero-platform"></div>
-      </section>
-
-      <section class="hero-caption">
-        <div class="hero-caption-head">
-          <span class="hero-title" id="home-hero-title">光辉的勇者</span>
-          <button id="btn-switch-hero" class="mini-btn" type="button">切换英雄</button>
-        </div>
-        <h2 id="home-hero-name">赛罗奥特曼</h2>
-        <p id="home-hero-quote">想赢的话，就跟我来。</p>
+        <!-- [P1] 左右箭头替代原切换按钮 -->
+        <button id="btn-hero-prev" class="hero-arrow prev" type="button" aria-label="上一位英雄">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12l7 7"/></svg>
+        </button>
+        <button id="btn-hero-next" class="hero-arrow next" type="button" aria-label="下一位英雄">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <p class="hero-quote" id="home-hero-quote">想赢的话，就跟我来。</p>
         <div class="hero-skill-line">
           <i id="home-skill-glyph">回</i>
           <b id="home-skill-name">时间回溯</b>
           <span id="home-skill-desc">撤销上一步，且不消耗步数。</span>
         </div>
+      </section>
+
+      <!-- [P1] 英雄信息：称号 + 名字两行 -->
+      <section class="hero-caption">
+        <span class="hero-title" id="home-hero-title">光辉的勇者</span>
+        <h2 id="home-hero-name">赛罗奥特曼</h2>
       </section>
 
       <section class="home-progress panel">
@@ -72,30 +85,47 @@
         <div class="panel-sub" id="home-progress-sub">第 1 章 · 光之起点</div>
       </section>
 
-      <button id="btn-continue" class="primary-btn" type="button">
-        <span>继续挑战</span>
-        <small id="continue-sub">第 1 关</small>
-      </button>
+      <!-- [P4] 两行 CTA + 青色下落微粒 -->
+      <div class="cta-wrap">
+        <button id="btn-continue" class="primary-btn cta-btn" type="button">
+          <span class="cta-main">继续挑战</span>
+          <span class="cta-sub"><span id="continue-sub">第 1 关 · 初次变身</span><i aria-hidden="true">›</i></span>
+        </button>
+        <div class="cta-motes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
 
+      <!-- [P2] 导航图标改为线性 SVG -->
       <div class="nav-grid">
         <button class="nav-card" data-nav="chapters" type="button">
-          <i>章</i><b>章节</b><small>100 关 · 10 章</small>
+          <i class="nav-icon nav-map" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 6.5 8.5 4l7 2.5L21 4v13l-5.5 2.5-7-2.5L3 17.5z"/><path d="M8.5 4v13M15.5 6.5v13"/><path d="M16.5 5v4.4l3-1.2z"/></svg>
+          </i>
+          <b>章节</b><small>100 关 · 10 章</small>
         </button>
         <button class="nav-card" data-nav="shop" type="button">
-          <i>店</i><b>商店</b><small>宝物与补给</small>
+          <i class="nav-icon nav-shop" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="11" rx="2"/><path d="M3 12h18M10 8V6.6A1.6 1.6 0 0 1 11.6 5h.8A1.6 1.6 0 0 1 14 6.6V8"/><path d="M10 12v3h4v-3"/></svg>
+          </i>
+          <b>商店</b><small>宝物与补给</small>
         </button>
         <button class="nav-card" data-nav="codex" type="button">
-          <i>鉴</i><b>图鉴</b><small>英雄 · 怪兽 · 宝物</small>
+          <i class="nav-icon nav-codex" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 6.5C10 4.7 7 4 4 4v14c3 0 6 .7 8 2.5 2-1.8 5-2.5 8-2.5V4c-3 0-6 .7-8 2.5z"/><path d="M12 6.5v14"/></svg>
+          </i>
+          <b>图鉴</b><small>英雄 · 怪兽 · 宝物</small>
         </button>
       </div>
 
-      <section class="home-stats">
+      <!-- [P2] 全零时由 JS 隐藏 -->
+      <section class="home-stats" id="home-stats">
         <div><b id="home-cleared">0</b><span>通关</span></div>
         <div><b id="home-treasures">0</b><span>宝物</span></div>
         <div><b id="home-next-hero">赛文</b><span>下位英雄</span></div>
       </section>
-      <p class="home-tip">按住棋子滑动 · 引导英雄抵达光之门</p>
     </div>
+
+    <!-- [P2] 首关入口引导浮层，3s 后淡出 -->
+    <div id="home-coach" class="home-coach" role="status">按住棋子滑动 · 引导英雄抵达光之门</div>
   </section>
 
   <section id="screen-chapters" class="screen">

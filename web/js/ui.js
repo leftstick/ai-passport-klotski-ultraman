@@ -18,7 +18,22 @@ window.UK = window.UK || {};
     winHandled: false,
     lastWin: null,
     runEffects: null,
-    runBoon: null
+    runBoon: null,
+    coachShown: false
+  };
+
+  /* 首页光柱配色：与英雄共享 accent 解耦，按主题单独取色 */
+  var HOME_ACCENTS = {
+    zero: '#7be3ff',
+    seven: '#ff8a3d',
+    mebius: '#ffd76a',
+    'tiga-multi': '#ff6b9d',
+    z: '#ffd76a',
+    x: '#38d6ff',
+    trigger: '#c08cff',
+    decker: '#5ad1ff',
+    blazar: '#6fa8ff',
+    'ultimate-zero': '#ffd166'
   };
   var fxLayer = null;
   var toastRoot = null;
@@ -135,6 +150,10 @@ window.UK = window.UK || {};
     if (homeCoins) homeCoins.textContent = UK.formatNumber(s.coins);
     var homeStars = $('home-stars');
     if (homeStars) homeStars.textContent = String(stars);
+    var coinChip = $('home-coin-chip');
+    if (coinChip) coinChip.classList.toggle('is-zero', !s.coins);
+    var starChip = $('home-star-chip');
+    if (starChip) starChip.classList.toggle('is-zero', stars === 0);
     var chaptersStars = $('chapters-stars');
     if (chaptersStars) chaptersStars.textContent = String(stars);
     var levelsStars = $('levels-stars');
@@ -142,6 +161,15 @@ window.UK = window.UK || {};
   }
 
   /* ---------- Home ---------- */
+  function showHomeCoach(cleared) {
+    if (cleared > 0 || state.coachShown) return;
+    state.coachShown = true;
+    var el = $('home-coach');
+    if (!el) return;
+    setTimeout(function () { el.classList.add('show'); }, 480);
+    setTimeout(function () { el.classList.remove('show'); }, 3480);
+  }
+
   function renderHome() {
     var s = UK.Save.get();
     var hero = activeHero();
@@ -149,6 +177,8 @@ window.UK = window.UK || {};
     var cleared = UK.Save.clearedCount();
     var next = UK.Save.nextLevel();
     var nextHero = UK.nextHeroUnlock(totalStars);
+    var homeScreen = $('screen-home');
+    if (homeScreen) homeScreen.style.setProperty('--hero-accent', HOME_ACCENTS[hero.id] || hero.accent);
 
     $('home-hero').src = UK.assetHero(hero.id, 'idle');
     $('home-hero-title').textContent = hero.title;
@@ -160,8 +190,11 @@ window.UK = window.UK || {};
     $('home-progress-text').textContent = cleared + ' / 100';
     $('home-progress-bar').style.width = (cleared) + '%';
     $('home-progress-sub').textContent = '第 ' + next.chapter + ' 章 · ' + next.chapterName + ' · 第 ' + next.id + ' 关';
+    var treasureCount = Object.keys(s.treasures).filter(function (k) { return s.treasures[k]; }).length;
     $('home-cleared').textContent = String(cleared);
-    $('home-treasures').textContent = String(Object.keys(s.treasures).filter(function (k) { return s.treasures[k]; }).length);
+    $('home-treasures').textContent = String(treasureCount);
+    var homeStats = $('home-stats');
+    if (homeStats) homeStats.hidden = cleared === 0 && treasureCount === 0;
     var nextHeroEl = $('home-next-hero');
     if (nextHero) {
       nextHeroEl.textContent = nextHero.short + ' ★' + nextHero.unlock;
@@ -170,6 +203,7 @@ window.UK = window.UK || {};
     }
     $('continue-sub').textContent = cleared >= 100 ? '全部通关 · 自由挑战' : '第 ' + next.id + ' 关 · ' + next.name;
     updateWallet();
+    showHomeCoach(cleared);
   }
 
   /* ---------- Chapters ---------- */
@@ -959,43 +993,26 @@ window.UK = window.UK || {};
   }
 
   /* ---------- Hero picker ---------- */
-  function openHeroPicker() {
+  function cycleHero(step) {
     var totalStars = UK.Save.totalStars();
-    var current = activeHero();
-    var cards = '';
-    for (var i = 0; i < UK.HEROES.length; i += 1) {
-      var hero = UK.HEROES[i];
-      var unlocked = UK.heroUnlocked(hero, totalStars);
-      var selected = hero.id === current.id;
-      cards += '<div class="codex-card' + (unlocked ? '' : ' locked') + (selected ? ' selected' : '') + '">';
-      cards += '<img src="' + UK.assetHero(hero.id, 'thumb') + '" alt="" loading="lazy">';
-      cards += '<b>' + hero.name + '</b><span>' + (unlocked ? hero.title : '★ ' + hero.unlock + ' 解锁') + '</span>';
-      cards += '<div class="codex-skill">' + hero.skill.name + '：' + hero.skill.desc + '</div>';
-      if (selected) cards += '<button type="button" disabled>使用中</button>';
-      else if (unlocked) cards += '<button class="choose" data-hero="' + hero.id + '" type="button">使用</button>';
-      else cards += '<button type="button" disabled>未解锁</button>';
-      cards += '</div>';
+    var unlocked = UK.HEROES.filter(function (hero) { return UK.heroUnlocked(hero, totalStars); });
+    if (unlocked.length <= 1) {
+      UK.Audio.play('invalid');
+      toast('收集星光可解锁更多英雄');
+      return;
     }
-    openModal({
-      title: '选择英雄',
-      subtitle: '星光 ' + totalStars + ' / 300 · 不同英雄拥有不同技能',
-      body: '<div class="codex-grid">' + cards + '</div>',
-      onMount: function (panel) {
-        var buttons = panel.querySelectorAll('[data-hero]');
-        for (var j = 0; j < buttons.length; j += 1) {
-          buttons[j].addEventListener('click', function () {
-            var id = this.dataset.hero;
-            UK.Save.get().hero = id;
-            UK.Save.seenHero(id);
-            UK.Save.persist();
-            UK.Audio.play('gate');
-            closeModal();
-            renderHome();
-            toast('已切换为 ' + UK.heroById(id).short);
-          });
-        }
-      }
-    });
+    var current = activeHero();
+    var index = 0;
+    for (var i = 0; i < unlocked.length; i += 1) {
+      if (unlocked[i].id === current.id) index = i;
+    }
+    var next = unlocked[(index + step + unlocked.length) % unlocked.length];
+    UK.Save.get().hero = next.id;
+    UK.Save.seenHero(next.id);
+    UK.Save.persist();
+    UK.Audio.play('gate');
+    renderHome();
+    toast('已切换为 ' + next.short);
   }
 
   /* ---------- Codex ---------- */
@@ -1241,10 +1258,8 @@ window.UK = window.UK || {};
       UK.Audio.play('ui');
       openLevelIntro(UK.Save.nextLevel().id);
     });
-    $('btn-switch-hero').addEventListener('click', function () {
-      UK.Audio.play('ui');
-      openHeroPicker();
-    });
+    $('btn-hero-prev').addEventListener('click', function () { cycleHero(-1); });
+    $('btn-hero-next').addEventListener('click', function () { cycleHero(1); });
     $('btn-settings').addEventListener('click', function () {
       UK.Audio.play('ui');
       openSettings();

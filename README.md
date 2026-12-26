@@ -2,7 +2,7 @@
 
 100 关奥特曼主题华容道。移动端优先的纯静态网页，带英雄技能、宝物、章节祝福和商店构成的轻肉鸽成长线。
 
-在线游玩：[https://leftstick.github.io/ai-passport-Klotski-ultraman-/](https://leftstick.github.io/ai-passport-Klotski-ultraman-/)
+在线游玩：[https://leftstick.github.io/ai-passport-klotski-ultraman/](https://leftstick.github.io/ai-passport-klotski-ultraman/)
 
 ![游戏截图](docs/screenshot-game.webp)
 
@@ -95,7 +95,7 @@ python tools/build_web_assets.py --source D:/codes/game_assets
 
 1. GitHub 仓库 Settings → Pages → Source 选择 **GitHub Actions**。
 2. 推送到 `main` 后等待 `Deploy web to GitHub Pages` 工作流完成。
-3. 访问 [https://leftstick.github.io/ai-passport-Klotski-ultraman-/](https://leftstick.github.io/ai-passport-Klotski-ultraman-/)。
+3. 访问 [https://leftstick.github.io/ai-passport-klotski-ultraman/](https://leftstick.github.io/ai-passport-klotski-ultraman/)。
 
 ## 验证记录
 

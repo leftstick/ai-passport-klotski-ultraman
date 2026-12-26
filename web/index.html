@@ -94,7 +94,7 @@
         <div><b id="home-treasures">0</b><span>宝物</span></div>
         <div><b id="home-next-hero">赛文</b><span>下位英雄</span></div>
       </section>
-      <p class="home-tip">滑动棋子 · 引导英雄抵达光之门</p>
+      <p class="home-tip">按住棋子滑动 · 引导英雄抵达光之门</p>
     </div>
   </section>
 
@@ -120,39 +120,67 @@
     </div>
   </section>
 
-  <section id="screen-game" class="screen game-screen">
+  <section id="screen-game" class="screen game-screen" data-chapter="1">
+    <div class="game-ambient" aria-hidden="true">
+      <i class="ambient-aurora"></i>
+      <i class="ambient-dust"></i>
+      <div class="ambient-skyline"></div>
+      <i class="ambient-alert"></i>
+    </div>
+
     <header class="game-top">
       <button id="btn-pause" class="icon-btn pause-btn" type="button" aria-label="暂停">Ⅱ</button>
       <div class="game-title">
-        <span id="game-chapter">第 1 章</span>
-        <b id="game-level">第 1 关</b>
+        <span id="game-chapter">CHAPTER 01 · 光之起点</span>
+        <b id="game-level">第 1 关 · 城市警报</b>
       </div>
-      <div class="move-meter">
-        <b id="game-moves">0</b><span id="game-limit">/ --</span>
-        <small id="game-optimal">最优 4</small>
+      <div class="move-capsule" aria-label="本关步数">
+        <div class="move-main"><b id="game-moves">0</b><span>步</span></div>
+        <div class="move-meta"><small id="game-limit">不限步</small><em id="game-optimal">最优 4</em></div>
       </div>
     </header>
 
-    <div class="goal-bar">
-      <div id="goal-chips" class="goal-chips"></div>
-      <div id="goal-shields" class="goal-shields"></div>
-    </div>
-
-    <div class="board-shell">
-      <div id="board" class="board"></div>
-    </div>
-
-    <div class="game-bottom">
-      <div id="game-status" class="game-status">点选棋子，再滑动或按方向键</div>
-      <div id="keyboard-hint" class="keyboard-hint">方向键 / WASD 移动 · Z 回溯 · H 预知 · R 重置 · 1 技能 · Esc 暂停</div>
-      <div id="hint-strip" class="hint-strip"></div>
-      <div class="control-deck">
-        <div class="action-grid">
-          <button id="btn-undo" class="action-btn" type="button"><i>回</i><b>回溯</b><em id="undo-count">0</em></button>
-          <button id="btn-hint" class="action-btn" type="button"><i>知</i><b>预知</b><em id="hint-count">0</em></button>
-          <button id="btn-reset" class="action-btn" type="button"><i>重</i><b>重置</b></button>
-          <button id="btn-skill" class="action-btn skill-btn" type="button"><i id="skill-glyph">技</i><b id="skill-name">技能</b><em id="skill-count">1</em></button>
+    <div class="game-grid">
+      <div class="game-stage">
+        <div class="goal-bar">
+          <span class="goal-kicker">任务</span>
+          <div id="goal-chips" class="goal-chips"></div>
+          <div id="goal-shields" class="goal-shields"></div>
         </div>
+
+        <div class="board-frame">
+          <span class="frame-meta frame-meta-top">LIGHT GRID <b>04 × 05</b></span>
+          <span class="frame-meta frame-meta-bottom">SECTOR <b id="board-sector">01</b> · EXIT ↓</span>
+          <i class="frame-corner tl"></i><i class="frame-corner tr"></i><i class="frame-corner bl"></i><i class="frame-corner br"></i>
+          <div class="board-shell">
+            <div id="board" class="board"></div>
+          </div>
+        </div>
+
+        <div id="game-status" class="game-status">护送英雄抵达光之门</div>
+        <div id="touch-hint" class="touch-hint">按住棋子向可移动方向滑动，一次一格</div>
+        <div id="keyboard-hint" class="keyboard-hint">方向键 / WASD 移动 · Z 回溯 · H 预知 · R 重置 · 1 技能 · Esc 暂停</div>
+        <div id="hint-strip" class="hint-strip"></div>
+      </div>
+
+      <aside class="game-rail" aria-label="指挥面板">
+        <div class="rail-rating">
+          <span>评价</span>
+          <div id="rating-stars" class="rating-stars" aria-label="星级评价"><i class="on">★</i><i class="on">★</i><i class="on">★</i></div>
+          <div class="rating-copy"><b id="rating-text">3★ 可达</b><em id="rating-thresholds">≤5 / ≤8</em></div>
+        </div>
+
+        <button id="btn-skill" class="skill-card" type="button">
+          <i id="skill-glyph">技</i>
+          <div class="skill-copy"><span>英雄技能</span><b id="skill-name">技能</b></div>
+          <em id="skill-count">1</em>
+        </button>
+
+        <div class="rail-utils">
+          <button id="btn-undo" class="util-btn" type="button"><i>回</i><b>回溯</b><em id="undo-count">0</em></button>
+          <button id="btn-hint" class="util-btn" type="button"><i>知</i><b>预知</b><em id="hint-count">0</em></button>
+        </div>
+
         <div class="dpad" aria-label="方向键">
           <button data-dir="U" class="dpad-up" type="button" aria-label="上">▲</button>
           <button data-dir="L" class="dpad-left" type="button" aria-label="左">◀</button>
@@ -160,7 +188,7 @@
           <button data-dir="R" class="dpad-right" type="button" aria-label="右">▶</button>
           <span class="dpad-core">移</span>
         </div>
-      </div>
+      </aside>
     </div>
   </section>
 

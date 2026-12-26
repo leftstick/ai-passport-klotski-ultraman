@@ -411,7 +411,7 @@ window.UK = window.UK || {};
     body += '<div class="intro-stat"><span>步数上限</span><b>' + (limit === null ? '不限步' : limit) + '</b></div>';
     body += '<div class="intro-stat"><span>三星 / 二星</span><b>≤ ' + level.rating.three + ' / ≤ ' + two + '</b></div>';
     body += '</div>';
-    body += '<div class="intro-goal">' + UK.MECHANICS[level.mechanic].hint + '。一次单格滑动记 1 步。</div>';
+    body += '<div class="intro-goal">' + UK.MECHANICS[level.mechanic].hint + '。按住棋子滑动即可移动一格，一次单格移动记 1 步。</div>';
     if (bonuses.length) body += '<div class="intro-bonuses">' + bonuses.join('') + '</div>';
     if (rec.best !== null) body += '<p class="modal-note" style="margin-top:10px">最佳纪录：' + rec.best + ' 步 · ' + rec.stars + ' 星</p>';
 
@@ -449,8 +449,15 @@ window.UK = window.UK || {};
     UK.Save.seenHero(activeHero().id);
     for (var i = 0; i < level.pieces.length; i += 1) UK.Save.seenMonster(level.pieces[i].sprite);
     showScreen('game');
-    $('game-chapter').textContent = '第 ' + level.chapter + ' 章 · ' + level.chapterName;
+    var screenEl = $('screen-game');
+    var chapterCode = (level.chapter < 10 ? '0' : '') + level.chapter;
+    if (screenEl) {
+      screenEl.dataset.chapter = String(level.chapter);
+      screenEl.classList.toggle('boss-level', !!level.boss);
+    }
+    $('game-chapter').textContent = 'CHAPTER ' + chapterCode + ' · ' + level.chapterName;
     $('game-level').textContent = '第 ' + level.id + ' 关 · ' + level.name;
+    if ($('board-sector')) $('board-sector').textContent = chapterCode;
     $('game-status').textContent = UK.MECHANICS[level.mechanic].hint;
     clearHintStrip();
     UK.Game.start(level, {
@@ -513,18 +520,23 @@ window.UK = window.UK || {};
   function updateGameHud(summary) {
     if (!summary) return;
     $('game-moves').textContent = String(summary.moves);
-    $('game-limit').textContent = summary.limit === null ? '不限步' : '/ ' + summary.limit;
+    $('game-limit').textContent = summary.limit === null ? '不限步' : '剩 ' + summary.movesLeft + ' 步';
     $('game-optimal').textContent = '最优 ' + summary.optimal;
-    $('game-moves').parentNode.classList.toggle('low', summary.limit !== null && summary.movesLeft <= 3 && summary.status === 'playing');
+    var capsule = $('game-moves').closest('.move-capsule');
+    if (capsule) capsule.classList.toggle('low', summary.limit !== null && summary.movesLeft <= 3 && summary.status === 'playing');
+    var ratingStars = $('rating-stars') ? $('rating-stars').children : [];
+    for (var r = 0; r < ratingStars.length; r += 1) ratingStars[r].classList.toggle('on', r < summary.rating);
+    if ($('rating-text')) $('rating-text').textContent = summary.rating === 3 ? '3★ 可达' : summary.rating === 2 ? '2★ 达标' : '1★ 保底';
+    if ($('rating-thresholds')) $('rating-thresholds').textContent = '≤' + summary.three + ' / ≤' + summary.two;
     var chips = [];
+    if (summary.mechanic === 'escape' || summary.mechanic === 'boss' || summary.mechanic === 'limited' || summary.starsTotal > 0 || summary.padsTotal > 0) {
+      chips.push('<span class="goal-chip ' + (summary.heroAtExit ? 'done' : '') + '">光之门 <b>' + (summary.heroAtExit ? '1/1' : '0/1') + '</b></span>');
+    }
     if (summary.starsTotal > 0) {
       chips.push('<span class="goal-chip ' + (summary.starsGot >= summary.starsTotal ? 'done' : '') + '">星光 <b>' + summary.starsGot + '/' + summary.starsTotal + '</b></span>');
     }
     if (summary.padsTotal > 0) {
       chips.push('<span class="goal-chip ' + (summary.padsFilled >= summary.padsTotal ? 'done' : '') + '">救援 <b>' + summary.padsFilled + '/' + summary.padsTotal + '</b></span>');
-    }
-    if (summary.mechanic === 'escape' || summary.mechanic === 'boss' || summary.mechanic === 'limited' || summary.starsTotal > 0 || summary.padsTotal > 0) {
-      chips.push('<span class="goal-chip ' + (summary.heroAtExit ? 'done' : '') + '">光之门 <b>' + (summary.heroAtExit ? '1/1' : '0/1') + '</b></span>');
     }
     if (summary.isBoss) chips.push('<span class="goal-chip warn">BOSS 挡路</span>');
     if (summary.freeMoves > 0) chips.push('<span class="goal-chip done">免费步数 <b>' + summary.freeMoves + '</b></span>');
@@ -733,7 +745,8 @@ window.UK = window.UK || {};
     var body = '<div class="settings-row"><div><b>音效</b><span>移动、星光、胜利提示音</span></div><button class="switch ' + (s.settings.sfx ? 'on' : '') + '" id="pause-sfx" type="button" aria-label="音效开关"></button></div>';
     body += '<div class="settings-row"><div><b>减少动效</b><span>关闭粒子与光线动画</span></div><button class="switch ' + (s.settings.reducedMotion ? 'on' : '') + '" id="pause-motion" type="button" aria-label="减少动效开关"></button></div>';
     body += '<div class="modal-actions"><button class="secondary-btn" id="pause-quit" type="button">退出本关</button><button class="primary-btn" id="pause-resume" type="button">继续挑战</button></div>';
-    body += '<p class="modal-note" style="text-align:center;margin-top:10px"><button class="mini-btn" id="pause-restart" type="button">重新开始</button></p>';
+    body += '<p class="modal-note" style="text-align:center;margin-top:10px">按住棋子向可移动方向滑动，可直接移动一格；点选棋子后用方向盘精确移动。</p>';
+    body += '<p class="modal-note" style="text-align:center;margin-top:6px"><button class="mini-btn" id="pause-restart" type="button">重新开始</button></p>';
     openModal({
       title: '暂停',
       subtitle: '第 ' + state.gameLevel.id + ' 关 · ' + state.gameLevel.name,
@@ -1261,7 +1274,8 @@ window.UK = window.UK || {};
     $('btn-pause').addEventListener('click', openPause);
     $('btn-undo').addEventListener('click', function () { UK.Game.useUndo(false); });
     $('btn-hint').addEventListener('click', function () { UK.Game.useHint(); });
-    $('btn-reset').addEventListener('click', openResetConfirm);
+    var resetBtn = $('btn-reset');
+    if (resetBtn) resetBtn.addEventListener('click', openResetConfirm);
     $('btn-skill').addEventListener('click', function () { UK.Game.useSkill(); });
     var dpad = document.querySelectorAll('[data-dir]');
     for (var d = 0; d < dpad.length; d += 1) {

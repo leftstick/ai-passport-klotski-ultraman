@@ -976,22 +976,99 @@ window.UK = window.UK || {};
     }
   }
 
-  function handlePointerDown(e) {
-    if (!run || run.status !== 'playing') return;
-    pointer = { x: e.clientX, y: e.clientY, target: e.target, moved: false };
+  function selectPreview(id) {
+    if (!run || run.status !== 'playing' || run.mode) return;
+    if (run.selectedId === id) return;
+    var p = pieceById(id);
+    if (!p || p.removed) return;
+    run.selectedId = p.id;
+    emitRender();
   }
 
-  function handlePointerUp(e) {
+  function swipeMove(id, dir) {
+    if (!run || run.status !== 'playing') return false;
+    var p = pieceById(id);
+    if (!p || p.removed) return false;
+    if (run.mode) {
+      tapPiece(id);
+      return false;
+    }
+    if (canMove(p, dir)) return tryMove(p, dir);
+    run.selectedId = p.id;
+    notify('onInvalid', { piece: p, dir: dir });
+    emitRender();
+    return false;
+  }
+
+  function clearPointerVisual(p) {
+    if (!p || !p.pieceEl) return;
+    p.pieceEl.classList.remove('swiping');
+    p.pieceEl.style.transform = '';
+  }
+
+  function handlePointerDown(e) {
+    if (!run || run.status !== 'playing' || pointer) return;
+    var target = e.target;
+    var pieceEl = target && target.closest ? target.closest('.piece') : null;
+    if (pieceEl && pieceEl.classList.contains('removed')) pieceEl = null;
+    pointer = {
+      pointerId: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      target: target,
+      pieceEl: pieceEl,
+      pieceId: pieceEl ? pieceEl.dataset.id : null,
+      moved: false,
+      dir: null
+    };
+    if (pointer.pieceId && !run.mode) selectPreview(pointer.pieceId);
+    if (boardEl && boardEl.setPointerCapture && e.pointerId !== undefined) {
+      try { boardEl.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+  }
+
+  function handlePointerMove(e) {
     if (!pointer) return;
+    if (pointer.pointerId !== undefined && e.pointerId !== undefined && pointer.pointerId !== e.pointerId) return;
     var dx = e.clientX - pointer.x;
     var dy = e.clientY - pointer.y;
     var absX = Math.abs(dx);
     var absY = Math.abs(dy);
+    if (!pointer.moved && Math.max(absX, absY) < 8) return;
+    pointer.moved = true;
+    pointer.dir = absX >= absY ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U');
+    if (!pointer.pieceEl || !run || run.mode || run.status !== 'playing') return;
+    pointer.pieceEl.classList.add('swiping');
+    var limit = 20;
+    var tx = pointer.dir === 'L' ? Math.max(dx, -limit) : pointer.dir === 'R' ? Math.min(dx, limit) : 0;
+    var ty = pointer.dir === 'U' ? Math.max(dy, -limit) : pointer.dir === 'D' ? Math.min(dy, limit) : 0;
+    pointer.pieceEl.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0)';
+  }
+
+  function handlePointerUp(e) {
+    if (!pointer) return;
+    if (pointer.pointerId !== undefined && e.pointerId !== undefined && pointer.pointerId !== e.pointerId) return;
     var wasPointer = pointer;
     pointer = null;
+    if (boardEl && boardEl.releasePointerCapture && wasPointer.pointerId !== undefined) {
+      try { boardEl.releasePointerCapture(wasPointer.pointerId); } catch (err) {}
+    }
+    clearPointerVisual(wasPointer);
+    var dx = e.clientX - wasPointer.x;
+    var dy = e.clientY - wasPointer.y;
+    var absX = Math.abs(dx);
+    var absY = Math.abs(dy);
     if (Math.max(absX, absY) > 18) {
-      var dir = absX > absY ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U');
-      dirMove(dir);
+      var dir = absX >= absY ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U');
+      if (wasPointer.pieceId && run && !run.mode) {
+        swipeMove(wasPointer.pieceId, dir);
+        return;
+      }
+      if (run && !run.mode) {
+        dirMove(dir);
+        return;
+      }
+      if (wasPointer.pieceId) tapPiece(wasPointer.pieceId);
       return;
     }
     var target = wasPointer.target;
@@ -1007,12 +1084,18 @@ window.UK = window.UK || {};
     }
   }
 
+  function cancelPointer() {
+    if (pointer) clearPointerVisual(pointer);
+    pointer = null;
+  }
+
   function bindBoard() {
     if (bound || !boardEl) return;
     bound = true;
     boardEl.addEventListener('pointerdown', handlePointerDown);
+    boardEl.addEventListener('pointermove', handlePointerMove);
     boardEl.addEventListener('pointerup', handlePointerUp);
-    boardEl.addEventListener('pointercancel', function () { pointer = null; });
+    boardEl.addEventListener('pointercancel', cancelPointer);
     boardEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
 
@@ -1142,6 +1225,7 @@ window.UK = window.UK || {};
     start: start,
     destroy: destroy,
     dirMove: dirMove,
+    swipeMove: swipeMove,
     tapPiece: tapPiece,
     tapCell: tapCell,
     cancelMode: cancelMode,
